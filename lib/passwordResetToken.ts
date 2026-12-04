@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { v4 as uuidv4 } from "uuid";
-import { Resend } from "resend";
+import { sendEmail } from "./mail";
 
 export const getPasswordResetTokenByToken = async (token: string) => {
   try {
@@ -9,7 +9,7 @@ export const getPasswordResetTokenByToken = async (token: string) => {
     });
 
     return passwordResetToken;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -21,7 +21,7 @@ export const getPasswordResetTokenByEmail = async (email: string) => {
     });
 
     return passwordResetToken;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -52,16 +52,11 @@ export const generatePasswordResetToken = async (email: string) => {
 };
 
 export const sendPasswordResetEmail = async (email: string, token: string) => {
-  const resend = new Resend(process.env.RESEND_API_KEY);
   const resetLink = `${process.env.BASE_URL}/password-reset-form?token=${token}`;
 
-  const { data, error } = await resend.emails.send({
-    from: "Acme <onboarding@resend.dev>",
-    to: [email],
+  return sendEmail({
+    to: email,
     subject: "Password reset link 🎉",
     html: `<p>Click <a href="${resetLink}">here</a> to reset your password</p>`,
-    // react: EmailTemplate({ firstName: "John" }),
   });
-
-  return { data, error };
 };

@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { v4 as uuidv4 } from "uuid";
-import { Resend } from "resend";
+import { sendEmail } from "./mail";
 
 export const getVerificationTokenByEmail = async (email: string) => {
   try {
@@ -9,7 +9,7 @@ export const getVerificationTokenByEmail = async (email: string) => {
     });
 
     return verificationToken;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -43,16 +43,11 @@ export const sendEmailVerificationToken = async (
   email: string,
   token: string
 ) => {
-  const resend = new Resend(process.env.RESEND_API_KEY);
   const emailVerificationLink = `${process.env.BASE_URL}/email-verification?token=${token}`;
 
-  const { data, error } = await resend.emails.send({
-    from: "Acme <onboarding@resend.dev>",
-    to: [email],
+  return sendEmail({
+    to: email,
     subject: "Verify your Email 🎉",
     html: `<p>Click <a href="${emailVerificationLink}">here</a> to verify your email</p>`,
-    // react: EmailTemplate({ firstName: "John" }),
   });
-
-  return { data, error };
 };
