@@ -22,32 +22,19 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Email configuration
 
-Password reset and email verification use the same provider selection in `lib/mail.ts`:
-
-Use Node.js 20 or newer, as required by Nodemailer.
-
-| Environment | Provider | Required variables |
-| --- | --- | --- |
-| `NODE_ENV=development` (`npm run dev`) | Resend | `RESEND_API_KEY`, `BASE_URL` |
-| Any other `NODE_ENV` (`npm run build` / `npm start` use production) | Gmail SMTP | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `BASE_URL` |
-
-Next.js sets `NODE_ENV` automatically. Do not set a custom value or override it in `.env`.
+Password reset and email verification use Resend in every environment through `lib/mail.ts`.
 Use `.env.example` as a reference and add the email settings to your existing `.env` without replacing the other application settings.
 
-For Gmail SMTP:
+Configure these variables locally and in the hosting provider:
 
-1. Enable 2-Step Verification on the sending Google account.
-2. Create an [App Password](https://myaccount.google.com/apppasswords).
-3. Set `GMAIL_USER` to that Gmail address and `GMAIL_APP_PASSWORD` to the App Password, not the main Google account password.
-4. Set `BASE_URL` to the public HTTPS URL of the application in production. The default hosting URL, such as `https://your-project.vercel.app`, works.
-5. Configure these variables in the hosting provider and redeploy. To try production locally, run `npm run build` followed by `npm start`.
+- `RESEND_API_KEY`: the API key used to send email.
+- `BASE_URL`: the application URL used in reset and verification links. Use `http://localhost:3000` locally and the public HTTPS URL in production, such as `https://your-project.vercel.app`.
 
-Gmail sends as the configured `GMAIL_USER`. Both providers return `{ data, error }` so the existing forms can report sending failures. Missing Gmail settings cause a sending error; there is no automatic fallback to Resend outside development.
+The sender is `Web App Blog <noreply@notify.refaldy.web.id>`. The sending domain must be verified in Resend.
+The email helper returns `{ data, error }` so the existing forms can report sending failures.
 
 Keep the credentials on the server: do not prefix them with `NEXT_PUBLIC_` or commit real `.env` files.
-The Nodemailer override keeps the older Auth.js optional peer dependencies on the same current Nodemailer release used by the application.
-
-Gmail has sending limits and may block connections it considers suspicious; see the [Nodemailer Gmail guide](https://nodemailer.com/guides/using-gmail) before relying on it for public account recovery.
+Redeploy after changing the hosting provider's environment variables.
 
 ## Learn More
 
